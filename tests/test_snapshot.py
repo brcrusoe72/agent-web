@@ -63,3 +63,13 @@ def test_password_value_never_becomes_snapshot_name(page, metadata):
     assert 'SYNTHETIC-SECRET' not in str(snap)
     assert snap['elements'][0]['role'] == 'textbox'
     assert snap['elements'][0]['ref']
+
+
+def test_label_ids_resolve_in_order_before_input_value(page):
+    page.set_content("""
+        <span id="number">number</span><span id="account">Account</span>
+        <input aria-labelledby="account  missing number" value="PRIVATE-FIXTURE">
+    """)
+    snap = take_snapshot(page)
+    assert snap["elements"][0]["name"] == "Account number"
+    assert "PRIVATE-FIXTURE" not in str(snap)
