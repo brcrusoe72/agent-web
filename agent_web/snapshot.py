@@ -30,7 +30,11 @@ _SNAPSHOT_JS = r"""
   const name = (el) => {
     let n = el.getAttribute('aria-label') || '';
     const lb = el.getAttribute('aria-labelledby');
-    if (!n && lb) { const t = document.getElementById(lb); if (t) n = t.innerText || ''; }
+    if (!n && lb) {
+      n = lb.trim().split(/\s+/)
+        .map(id => document.getElementById(id)?.innerText?.trim())
+        .filter(Boolean).join(' ');
+    }
     if (!n) n = el.getAttribute('placeholder') || '';
     // Password values must never become names in agent-visible snapshots.
     if (!n && el.tagName === 'INPUT' && el.type !== 'password' && el.value) n = el.value;
